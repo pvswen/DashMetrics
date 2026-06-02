@@ -1,0 +1,14 @@
+<svg width="96" height="96" viewBox="0 0 96 96" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title">
+  <title id="title">DashMetrics icon</title>
+  <rect x="10" y="10" width="76" height="76" rx="18" fill="#2563EB"/>
+  <rect x="18" y="18" width="60" height="60" rx="14" fill="url(#paint0_linear)"/>
+  <path d="M31 63V45M45 63V32M59 63V39" stroke="white" stroke-width="6" stroke-linecap="round"/>
+  <path d="M29 35C37.5 37 42 25 49.5 27.5C55.2 29.4 58 25.2 64 20" stroke="#A7F3D0" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M64 20V31H53" stroke="#A7F3D0" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <defs>
+    <linearGradient id="paint0_linear" x1="18" y1="18" x2="78" y2="78" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#3B82F6"/>
+      <stop offset="1" stop-color="#1D4ED8"/>
+    </linearGradient>
+  </defs>
+</svg>

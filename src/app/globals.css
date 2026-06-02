@@ -1,26 +1,79 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #f5f7fb;
+  --foreground: #121826;
+  --muted: #667085;
+  --line: #d9e0ea;
+  --surface: #ffffff;
+  --surface-soft: #edf4ff;
+  --brand: #2563eb;
+  --brand-strong: #1d4ed8;
+  --accent: #0f766e;
+  --warning: #b45309;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-surface: var(--surface);
+  --color-surface-soft: var(--surface-soft);
+  --color-brand: var(--brand);
+  --color-brand-strong: var(--brand-strong);
+  --color-accent: var(--accent);
+  --color-warning: var(--warning);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  min-height: 100%;
+  background: var(--background);
 }
 
 body {
-  background: var(--background);
+  min-height: 100%;
+  margin: 0;
+  background:
+    linear-gradient(180deg, #fbfcff 0%, #eef5ff 44%, #f8fafc 100%),
+    var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+::selection {
+  background: #bfdbfe;
+  color: #1e3a8a;
+}
+
+.pdf-export-mode [data-pdf-root],
+.pdf-export-mode [data-pdf-root] * {
+  background-color: transparent !important;
+  border-color: #e4e4e7 !important;
+  box-shadow: none !important;
+  color: #18181b !important;
+}
+
+.pdf-export-mode [data-pdf-root] {
+  background: #f5f7fb !important;
+}
+
+.pdf-export-mode [data-pdf-root] article,
+.pdf-export-mode [data-pdf-root] section,
+.pdf-export-mode [data-pdf-root] form {
+  background: #ffffff !important;
+}
+
+.pdf-export-mode [data-pdf-root] svg,
+.pdf-export-mode [data-pdf-root] svg * {
+  color: initial !important;
 }
