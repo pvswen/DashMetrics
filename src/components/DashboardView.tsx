@@ -29,6 +29,7 @@ import {
 import { CSVImporter } from "@/components/CSVImporter";
 import { KPICards } from "@/components/KPICards";
 import { slugify } from "@/lib/csv";
+import { portfolioDemoDataset } from "@/lib/demo-data";
 import { formatMetricValue, formatShortDate } from "@/lib/format";
 import { createClient } from "@/lib/supabase/client";
 import { fetchDashboardDataset } from "@/lib/supabase/dashboard-data";
@@ -149,6 +150,116 @@ export function DashboardView({
     setDatasets((current) =>
       current.map((item) => (item.dashboard.id === dashboardId ? nextDataset : item)),
     );
+  }
+
+  async function seedDashboardWithExample(dashboardId: string) {
+    if (!supabase) {
+      return;
+    }
+
+    const metricPayload = portfolioDemoDataset.series.map((series) => ({
+      dashboard_id: dashboardId,
+      name: series.metric.name,
+      unit: series.metric.unit,
+      color: series.metric.color,
+    }));
+    const { data: savedMetrics, error: metricError } = await supabase
+      .from("metrics")
+      .upsert(metricPayload, { onConflict: "dashboard_id,name" })
+      .select("id,name");
+
+    if (metricError) {
+      throw new Error(metricError.message);
+    }
+
+    const metricByName = new Map((savedMetrics ?? []).map((metric) => [metric.name, metric.id]));
+    const pointPayload = portfolioDemoDataset.series.flatMap((series) => {
+      const metricId = metricByName.get(series.metric.name);
+
+      if (!metricId) {
+        return [];
+      }
+
+      return series.points.map((point) => ({
+        metric_id: metricId,
+        date: point.date,
+        value: point.value,
+      }));
+    });
+
+    const { error: pointError } = await supabase
+      .from("data_points")
+      .upsert(pointPayload, { onConflict: "metric_id,date" });
+
+    if (pointError) {
+      throw new Error(pointError.message);
+    }
+  }
+
+  async function handleCreateExampleDashboard() {
+    if (!supabase) {
+      return;
+    }
+
+    setIsBusy(true);
+    setStatus(null);
+
+    try {
+      const {
+        data: { user },
+        error: userError,
+      } = await supabase.auth.getUser();
+
+      if (userError || !user) {
+        throw new Error(userError?.message ?? "Sessao expirada. Entre novamente.");
+      }
+
+      const { data, error } = await supabase
+        .from("dashboards")
+        .insert({
+          user_id: user.id,
+          name: portfolioDemoDataset.dashboard.name,
+          description: portfolioDemoDataset.dashboard.description,
+          color: portfolioDemoDataset.dashboard.color,
+        })
+        .select("id,user_id,name,description,color,share_token,is_public")
+        .single();
+
+      if (error) {
+        throw new Error(error.message);
+      }
+
+      await seedDashboardWithExample(data.id);
+      const createdDataset = await fetchDashboardDataset(supabase, data.id);
+
+      setDatasets((current) => [...current, createdDataset]);
+      setActiveDashboardId(createdDataset.dashboard.id);
+      setShowProjectForm(false);
+      setStatus({ tone: "success", text: "Dashboard de exemplo criado." });
+    } catch (error) {
+      setStatus({ tone: "error", text: getErrorMessage(error) });
+    } finally {
+      setIsBusy(false);
+    }
+  }
+
+  async function handleSeedCurrentDashboard() {
+    if (!activeDataset) {
+      return;
+    }
+
+    setIsBusy(true);
+    setStatus(null);
+
+    try {
+      await seedDashboardWithExample(activeDataset.dashboard.id);
+      await refreshDataset(activeDataset.dashboard.id);
+      setStatus({ tone: "success", text: "Dados de exemplo adicionados." });
+    } catch (error) {
+      setStatus({ tone: "error", text: getErrorMessage(error) });
+    } finally {
+      setIsBusy(false);
+    }
   }
 
   async function handleCreateProject(event: React.FormEvent<HTMLFormElement>) {
@@ -668,9 +779,37 @@ export function DashboardView({
                 <p className="mt-1 text-sm text-muted">
                   Crie uma metrica manualmente ou importe um CSV para preencher este dashboard.
                 </p>
+                {!readOnly ? (
+                  <button
+                    className="mt-4 inline-flex h-10 items-center justify-center gap-2 rounded-md bg-brand px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-strong disabled:cursor-wait disabled:bg-slate-400"
+                    disabled={isBusy}
+                    type="button"
+                    onClick={handleSeedCurrentDashboard}
+                  >
+                    {isBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
+                    Preencher com exemplo
+                  </button>
+                ) : null}
               </section>
             )}
           </div>
+        ) : !readOnly ? (
+          <section className="rounded-lg border border-line/90 bg-white/95 p-8 text-center shadow-[0_18px_45px_rgba(18,24,38,0.06)]">
+            <h2 className="text-lg font-semibold text-foreground">Comece com um dashboard pronto</h2>
+            <p className="mx-auto mt-2 max-w-xl text-sm leading-6 text-muted">
+              Para demonstracao e portfólio, crie um projeto com dados realistas de crescimento,
+              engajamento, receita e leads. Depois voce pode editar ou importar seus proprios CSVs.
+            </p>
+            <button
+              className="mt-5 inline-flex h-10 items-center justify-center gap-2 rounded-md bg-brand px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-strong disabled:cursor-wait disabled:bg-slate-400"
+              disabled={isBusy}
+              type="button"
+              onClick={handleCreateExampleDashboard}
+            >
+              {isBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
+              Criar exemplo
+            </button>
+          </section>
         ) : null}
 
         {!readOnly && activeDataset ? (

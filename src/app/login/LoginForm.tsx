@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Loader2, ShieldCheck, Sparkles } from "lucide-react";
 
@@ -169,6 +170,12 @@ export function LoginForm() {
             {isBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
             {mode === "login" ? "Entrar" : "Criar conta"}
           </button>
+          <Link
+            className="inline-flex h-11 w-full items-center justify-center rounded-md border border-line bg-white px-4 text-sm font-semibold text-foreground shadow-sm transition hover:border-brand hover:text-brand"
+            href="/demo"
+          >
+            Ver demo sem login
+          </Link>
           </form>
         </div>
       </section>
