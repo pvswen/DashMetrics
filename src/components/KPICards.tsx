@@ -34,7 +34,7 @@ export function KPICards({ series }: KPICardsProps) {
         return (
           <article
             key={kpi.metricId}
-            className="rounded-lg border border-line/90 bg-white/95 p-5 shadow-[0_18px_45px_rgba(18,24,38,0.06)]"
+            className="rounded-xl border border-line/90 bg-white/95 p-5 shadow-[0_18px_45px_rgba(18,24,38,0.06)] transition-all duration-200 hover:-translate-y-0.5 hover:border-brand/30 hover:shadow-[0_22px_50px_rgba(18,24,38,0.09)]"
           >
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
